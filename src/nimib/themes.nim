@@ -1,4 +1,4 @@
-import std/[json, macros, sequtils, strutils, strformat]
+import std/[json, macros, os, sequtils, strutils, strformat]
 import types, gits, highlight, config, jsons, globals, nimibSugars
 
 # github light svg adapted from: https://iconify.design/icon-sets/octicon/mark-github.html
@@ -10,7 +10,20 @@ func getTitle*(doc: NbDoc): string =
   doc.context{"title"}.getStr("nimib document")
 
 
+func headOtherToHtml*(blk: JsonNode, nb: Nb): string =
+  ## What a site adds at the end of the head of every document (see `readHeadOther`).
+  nb.doc.context{"head_other"}.getStr
+
+proc readHeadOther*(): string =
+  ## The content of `head_other.mustache`, looked for in the current directory
+  ## (`homeDir`, if it is set) and in its folder `templates`, as up to nimib 0.3.
+  ## It is added as it is: mustache tags are no longer expanded.
+  for path in ["head_other.mustache", "templates" / "head_other.mustache"]:
+    if fileExists(path):
+      return readFile(path).strip
+
 func headToHtml*(blk: JsonNode, nb: Nb): string =
+  let headOther = nb.renderPartial("head_other", blk)
   result = withNewlines:
     fmt"""
 <head>
@@ -25,6 +38,8 @@ func headToHtml*(blk: JsonNode, nb: Nb): string =
     """
     if not nb.doc.context{"disableHighlightJs"}.getBool(false):
       nb.doc.context{"highlightJs"}.getStr
+    if headOther != "":
+      headOther
     "</head>"
     
 
@@ -173,6 +188,8 @@ proc useDefault*(nb: var Nb) =
   nb.backend.partials["right"] = rightToHtml
   # head
   nb.backend.partials["head"] = headToHtml
+  nb.backend.partials["head_other"] = headOtherToHtml
+  nb.doc.context["head_other"] = %readHeadOther()
   nb.doc.context["version"] = %getNimibVersion()
   nb.doc.context["favicon"] = %faviconWhale
   nb.doc.context["stylesheet"] = %waterLight

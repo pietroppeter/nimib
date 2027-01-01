@@ -43,6 +43,7 @@ figcaption {
     
 <script src="https://cdn.jsdelivr.net/gh/pietroppeter/nimib@main/assets/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
+<script async defer data-domain="pietroppeter.github.io/nimib" src="https://plausible.io/js/plausible.js"></script>
 </head>
 <body>
 <header>
@@ -318,10 +319,10 @@ In order to use the markdown backend one must initialize its document with <code
 on a number of fields of <code>nb</code> object:
 <ul>
 <li><code>partials</code>: a <code>Table[string, string]</code> that contains the templates/partials for every command (e.g. <code>nb.partials[&quot;nbCode&quot;]</code>);</li>
-<li><code>templateDirs</code>: a <code>seq[string]</code> of folders where to look for <code>.mustache</code> templates that can complement/override
-the templates in <code>partials</code>.
-A common usage is to add a <code>head_other.mustache</code> template that contain additional content added to head section
-of <strong>every</strong> document (in many repositories - including nimib - it is used to add a <a href="https://plausible.io">plausible analytics</a> script)</li>
+<li>a file <code>head_other.mustache</code> in <code>homeDir</code> (or in its folder <code>templates</code>) is added as it is, without expanding mustache tags,
+at the end of the head section of <strong>every</strong> document
+(in many repositories - including nimib - it is used to add a <a href="https://plausible.io">plausible analytics</a> script).
+To set it in code instead, change <code>nb.backend.partials[&quot;head_other&quot;]</code></li>
 <li><code>renderPlans</code>: a <code>Table[string, seq[string]]</code> that contains the render plan (a <code>seq[string]</code>) for every step of render plan
 an associated <code>renderProc</code> is called;</li>
 <li><code>renderProcs</code>: a <code>Table[string, NbRenderProc]</code> that contains all available render procs by name.
@@ -654,10 +655,10 @@ Here are two examples that show how to hijack the api:
 * rendering of a single block depends
   on a number of fields of `nb` object:
   - `partials`: a `Table[string, string]` that contains the templates/partials for every command (e.g. `nb.partials[&quot;nbCode&quot;]`);
-  - `templateDirs`: a `seq[string]` of folders where to look for `.mustache` templates that can complement/override
-    the templates in `partials`.
-    A common usage is to add a `head_other.mustache` template that contain additional content added to head section
-    of **every** document (in many repositories - including nimib - it is used to add a [plausible analytics](https://plausible.io) script)
+  - a file `head_other.mustache` in `homeDir` (or in its folder `templates`) is added as it is, without expanding mustache tags,
+    at the end of the head section of **every** document
+    (in many repositories - including nimib - it is used to add a [plausible analytics](https://plausible.io) script).
+    To set it in code instead, change `nb.backend.partials[&quot;head_other&quot;]`
   - `renderPlans`: a `Table[string, seq[string]]` that contains the render plan (a `seq[string]`) for every step of render plan
     an associated `renderProc` is called;
   - `renderProcs`: a `Table[string, NbRenderProc]` that contains all available render procs by name.

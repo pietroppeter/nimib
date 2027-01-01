@@ -296,10 +296,10 @@ Here are two examples that show how to hijack the api:
 * rendering of a single block depends
   on a number of fields of `nb` object:
   - `partials`: a `Table[string, string]` that contains the templates/partials for every command (e.g. `nb.partials["nbCode"]`);
-  - `templateDirs`: a `seq[string]` of folders where to look for `.mustache` templates that can complement/override
-    the templates in `partials`.
-    A common usage is to add a `head_other.mustache` template that contain additional content added to head section
-    of **every** document (in many repositories - including nimib - it is used to add a [plausible analytics](https://plausible.io) script)
+  - a file `head_other.mustache` in `homeDir` (or in its folder `templates`) is added as it is, without expanding mustache tags,
+    at the end of the head section of **every** document
+    (in many repositories - including nimib - it is used to add a [plausible analytics](https://plausible.io) script).
+    To set it in code instead, change `nb.backend.partials["head_other"]`
   - `renderPlans`: a `Table[string, seq[string]]` that contains the render plan (a `seq[string]`) for every step of render plan
     an associated `renderProc` is called;
   - `renderProcs`: a `Table[string, NbRenderProc]` that contains all available render procs by name.

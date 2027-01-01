@@ -1,5 +1,5 @@
-import std / [unittest, strformat, strutils, os]
-import nimib/config
+import std / [unittest, strformat, strutils, os, json]
+import nimib/[config, themes]
 import nimib
 
 nbInit # todo: add a test suite for nbInit
@@ -262,6 +262,32 @@ test "nimibVersion matches version in nimib.nimble":
       nimbleVersion = line.split('=', 1)[1].strip.strip(chars = {'"'})
       break
   check nimbleVersion == nimibVersion
+
+suite "head_other":
+  const script = """<script defer src="https://example.com/count.js"></script>"""
+
+  test "nimib's own file is picked up from homeDir":
+    check "plausible.io" in nb.renderPartial("head", newJObject())
+
+  test "without the file nothing is added":
+    nb.doc.context["head_other"] = %""
+    check nb.renderPartial("head", newJObject()).strip.endsWith("</script>\n</head>")
+
+  test "the file is found in the current directory and in templates, and ends the head":
+    let
+      here = getCurrentDir()
+      dir = getTempDir() / "nimib_head_other"
+    for folder in [dir, dir / "templates"]:
+      createDir(folder)
+      writeFile(folder / "head_other.mustache", script & "\n")
+      setCurrentDir(dir)
+      let found = readHeadOther()
+      setCurrentDir(here)
+      removeDir(dir)
+      check found == script
+      nb.doc.context["head_other"] = %found
+      check nb.renderPartial("head", newJObject()).strip.endsWith(script & "\n</head>")
+    nb.doc.context["head_other"] = %""
 
 when moduleAvailable(nimpy) and false:
   nbInitPython()
